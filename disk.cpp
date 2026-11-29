@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <algorithm>
 #include <cstdlib>
@@ -282,7 +283,8 @@ void compareAll()
     cout << "C-LOOK\t\t" << cl << endl;
 }
 
-int main()
+// Disk Scheduling Function
+int diskScheduling()
 {
     cout << "===== DISK SCHEDULING SIMULATOR =====\n";
 

@@ -9,7 +9,7 @@ struct Block {
     int pid, start, finish;
 };
 
-int main() {
+int cpuScheduling() {
     int n, choice;
     int at[20], bt[20], priority[20];
 
@@ -151,8 +151,6 @@ int main() {
         queue<int> q;
         int added[20] = {0};
 
-        int next = 0;
-
         while (completed < n) {
 
             for (int i = 0; i < n; i++) {
@@ -194,8 +192,6 @@ int main() {
 
             addBlock(p, start, time);
 
-            // Add newly arrived processes
-
             for (int i = 0; i < n; i++) {
                 if (added[i] == 0 && at[i] <= time) {
                     q.push(i);
@@ -216,8 +212,6 @@ int main() {
     // SRTF and Preemptive Priority
 
     else if (choice == 4 || choice == 6) {
-
-        int last = -2;
 
         while (completed < n) {
             int pos = -1;
@@ -250,7 +244,6 @@ int main() {
 
                 addBlock(-1, time, at[next]);
                 time = at[next];
-                last = -1;
                 continue;
             }
 
@@ -270,7 +263,7 @@ int main() {
         }
     }
 
-    // Calculate results
+    // Calculate Results
 
     float avgWT = 0, avgTAT = 0, avgRT = 0;
 
