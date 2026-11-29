@@ -2,6 +2,8 @@
 #include <iomanip>
 #include <queue>
 #include <vector>
+#include<thread>
+#include<chrono>
 using namespace std;
 
 struct Block {
@@ -261,7 +263,6 @@ int cpuScheduling() {
             }
         }
     }
-
     // Calculate Results
 
     float avgWT = 0, avgTAT = 0, avgRT = 0;
@@ -278,23 +279,50 @@ int cpuScheduling() {
 
     // Gantt Chart
 
-    cout << "\nGantt Chart:\n";
+   
+// Animated Gantt Chart
 
-    for (int i = 0; i < chart.size(); i++) {
-        if (chart[i].pid == -1)
-            cout << "| Idle ";
-        else
-            cout << "| P" << chart[i].pid + 1 << " ";
+cout << "\n\n\033[36m";
+cout << "========== ANIMATED GANTT CHART ==========\n";
+cout << "\033[0m";
+
+for (int i = 0; i < chart.size(); i++)
+{
+    if (chart[i].pid == -1)
+    {
+        cout << "\033[90m| IDLE ";
+    }
+    else
+    {
+        cout << "\033[32m| P" << chart[i].pid + 1 << " ";
     }
 
-    cout << "|\n";
+    cout << "\033[0m" << flush;
 
-    if (!chart.empty()) {
-        cout << chart[0].start;
+    this_thread::sleep_for(
+        chrono::milliseconds(400)
+    );
+}
 
-        for (int i = 0; i < chart.size(); i++)
-            cout << "     " << chart[i].finish;
+cout << "|\n";
+
+if (!chart.empty())
+{
+    cout << chart[0].start;
+
+    for (int i = 0; i < chart.size(); i++)
+    {
+        cout << "     " << chart[i].finish;
+        cout.flush();
+
+        this_thread::sleep_for(
+            chrono::milliseconds(200)
+        );
     }
+}
+
+cout << "\n";
+
 
     // Result Table
 

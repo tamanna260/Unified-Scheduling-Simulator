@@ -2,33 +2,61 @@
 #include <iostream>
 #include <algorithm>
 #include <cstdlib>
+#include<thread>
+#include<chrono>
+#include<iomanip>
 using namespace std;
 
 int n, totalCylinders, head, direction;
 int request[100];
 
 // Show Head Path and Movement
+
+// Animated Head Path and Movement
 int result(int a[], int count)
 {
     int currentHead = head;
     int total = 0;
 
-    cout << "\nHead Path: " << currentHead;
+    cout << "\n\n\033[36m";
+    cout << "======= ANIMATED DISK HEAD MOVEMENT =======";
+    cout << "\033[0m\n";
+
+    cout << "\033[33mHead Position: ";
+    cout << currentHead << "\033[0m" << flush;
+
+    this_thread::sleep_for(
+        chrono::milliseconds(500)
+    );
 
     for(int i = 0; i < count; i++)
     {
         total += abs(currentHead - a[i]);
+
         currentHead = a[i];
 
+        cout << "\033[32m";
         cout << " -> " << currentHead;
+        cout << "\033[0m" << flush;
+
+        this_thread::sleep_for(
+            chrono::milliseconds(500)
+        );
     }
 
-    cout << "\nTotal Head Movement = " << total;
+    cout << "\n\n\033[36m";
+    cout << "Total Head Movement = "
+         << total;
+
     cout << "\nAverage Head Movement = "
-         << (float)total / n << endl;
+         << fixed << setprecision(2)
+         << (float)total / n;
+
+    cout << "\033[0m\n";
 
     return total;
 }
+
 
 // FCFS
 int FCFS()
@@ -50,7 +78,12 @@ int SSTF()
     int currentHead = head;
     int total = 0;
 
-    cout << "Head Path: " << currentHead;
+    cout << "\033[32m -> " << currentHead
+     << "\033[0m" << flush;
+
+this_thread::sleep_for(
+    chrono::milliseconds(500)
+);
 
     for(int i = 0; i < n; i++)
     {
@@ -260,6 +293,8 @@ int CLOOK()
 }
 
 // Compare All
+
+// Compare All
 void compareAll()
 {
     int fc, ss, sc, cs, lk, cl;
@@ -271,16 +306,39 @@ void compareAll()
     lk = LOOK();
     cl = CLOOK();
 
-    cout << "\n\n===== COMPARISON TABLE =====\n";
+    int best = min({fc, ss, sc, cs, lk, cl});
 
-    cout << "Algorithm\tTotal Movement\n";
+    cout << "\n\n\033[36m";
+    cout << "========== COMPARISON TABLE ==========\n";
+    cout << "\033[0m";
 
-    cout << "FCFS\t\t" << fc << endl;
-    cout << "SSTF\t\t" << ss << endl;
-    cout << "SCAN\t\t" << sc << endl;
-    cout << "C-SCAN\t\t" << cs << endl;
-    cout << "LOOK\t\t" << lk << endl;
-    cout << "C-LOOK\t\t" << cl << endl;
+    cout << "\033[1m";
+    cout << left << setw(15) << "Algorithm"
+         << setw(18) << "Movement"
+         << "Status\n";
+    cout << "\033[0m";
+
+    int values[] = {fc, ss, sc, cs, lk, cl};
+    string names[] = {
+        "FCFS", "SSTF", "SCAN",
+        "C-SCAN", "LOOK", "C-LOOK"
+    };
+
+    for (int i = 0; i < 6; i++)
+    {
+        cout << left << setw(15) << names[i]
+             << setw(18) << values[i];
+
+        if (values[i] == best)
+        {
+            cout << "\033[32mBEST\033[0m";
+        }
+
+        cout << endl;
+    }
+
+    cout << "\n\033[32mBest Movement = "
+         << best << "\033[0m\n";
 }
 
 // Disk Scheduling Function
