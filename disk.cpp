@@ -2,17 +2,18 @@
 #include <iostream>
 #include <algorithm>
 #include <cstdlib>
-#include<thread>
-#include<chrono>
-#include<iomanip>
+#include <thread>
+#include <chrono>
+#include <iomanip>
+#include <string>
+#include "input.h"
+
 using namespace std;
 
 int n, totalCylinders, head, direction;
 int request[100];
 
 // Show Head Path and Movement
-
-// Animated Head Path and Movement
 int result(int a[], int count)
 {
     int currentHead = head;
@@ -25,28 +26,22 @@ int result(int a[], int count)
     cout << "\033[33mHead Position: ";
     cout << currentHead << "\033[0m" << flush;
 
-    this_thread::sleep_for(
-        chrono::milliseconds(500)
-    );
+    this_thread::sleep_for(chrono::milliseconds(500));
 
     for(int i = 0; i < count; i++)
     {
         total += abs(currentHead - a[i]);
-
         currentHead = a[i];
 
         cout << "\033[32m";
         cout << " -> " << currentHead;
         cout << "\033[0m" << flush;
 
-        this_thread::sleep_for(
-            chrono::milliseconds(500)
-        );
+        this_thread::sleep_for(chrono::milliseconds(500));
     }
 
     cout << "\n\n\033[36m";
-    cout << "Total Head Movement = "
-         << total;
+    cout << "Total Head Movement = " << total;
 
     cout << "\nAverage Head Movement = "
          << fixed << setprecision(2)
@@ -56,7 +51,6 @@ int result(int a[], int count)
 
     return total;
 }
-
 
 // FCFS
 int FCFS()
@@ -79,11 +73,9 @@ int SSTF()
     int total = 0;
 
     cout << "\033[32m -> " << currentHead
-     << "\033[0m" << flush;
+         << "\033[0m" << flush;
 
-this_thread::sleep_for(
-    chrono::milliseconds(500)
-);
+    this_thread::sleep_for(chrono::milliseconds(500));
 
     for(int i = 0; i < n; i++)
     {
@@ -108,11 +100,15 @@ this_thread::sleep_for(
         total += minimum;
         currentHead = a[position];
 
-        cout << " -> " << currentHead;
+        cout << " -> " << currentHead << flush;
+
+        this_thread::sleep_for(chrono::milliseconds(500));
     }
 
     cout << "\nTotal Head Movement = " << total;
+
     cout << "\nAverage Head Movement = "
+         << fixed << setprecision(2)
          << (float)total / n << endl;
 
     return total;
@@ -293,8 +289,6 @@ int CLOOK()
 }
 
 // Compare All
-
-// Compare All
 void compareAll()
 {
     int fc, ss, sc, cs, lk, cl;
@@ -319,20 +313,19 @@ void compareAll()
     cout << "\033[0m";
 
     int values[] = {fc, ss, sc, cs, lk, cl};
+
     string names[] = {
         "FCFS", "SSTF", "SCAN",
         "C-SCAN", "LOOK", "C-LOOK"
     };
 
-    for (int i = 0; i < 6; i++)
+    for(int i = 0; i < 6; i++)
     {
         cout << left << setw(15) << names[i]
              << setw(18) << values[i];
 
-        if (values[i] == best)
-        {
+        if(values[i] == best)
             cout << "\033[32mBEST\033[0m";
-        }
 
         cout << endl;
     }
@@ -346,19 +339,41 @@ int diskScheduling()
 {
     cout << "===== DISK SCHEDULING SIMULATOR =====\n";
 
+    // Select Input Mode
+    istream* in = getInput();
+
+    if(in == nullptr)
+        return 0;
+
     cout << "Enter total cylinders: ";
-    cin >> totalCylinders;
+    if(!(*in >> totalCylinders))
+    {
+        cout << "Invalid Input!\n";
+        closeInput();
+        return 0;
+    }
 
     cout << "Enter initial head position: ";
-    cin >> head;
+    if(!(*in >> head))
+    {
+        cout << "Invalid Input!\n";
+        closeInput();
+        return 0;
+    }
 
     cout << "Enter number of requests: ";
-    cin >> n;
+    if(!(*in >> n))
+    {
+        cout << "Invalid Input!\n";
+        closeInput();
+        return 0;
+    }
 
     if(totalCylinders <= 0 || head < 0 ||
        head >= totalCylinders || n <= 0 || n > 100)
     {
         cout << "Invalid Input!\n";
+        closeInput();
         return 0;
     }
 
@@ -366,21 +381,34 @@ int diskScheduling()
 
     for(int i = 0; i < n; i++)
     {
-        cin >> request[i];
+        if(!(*in >> request[i]))
+        {
+            cout << "Invalid Request Input!\n";
+            closeInput();
+            return 0;
+        }
 
         if(request[i] < 0 || request[i] >= totalCylinders)
         {
             cout << "Invalid Request!\n";
+            closeInput();
             return 0;
         }
     }
 
     cout << "Enter direction (1 = Left, 2 = Right): ";
-    cin >> direction;
+
+    if(!(*in >> direction))
+    {
+        cout << "Invalid Direction!\n";
+        closeInput();
+        return 0;
+    }
 
     if(direction != 1 && direction != 2)
     {
         cout << "Invalid Direction!\n";
+        closeInput();
         return 0;
     }
 
@@ -399,7 +427,13 @@ int diskScheduling()
         cout << "0. Exit\n";
 
         cout << "Enter your choice: ";
-        cin >> choice;
+
+        if(!(*in >> choice))
+        {
+            cout << "Invalid Choice Input!\n";
+            closeInput();
+            return 0;
+        }
 
         switch(choice)
         {
@@ -441,5 +475,8 @@ int diskScheduling()
 
     } while(choice != 0);
 
+    closeInput();
+
     return 0;
 }
+

@@ -1,23 +1,40 @@
 # Unified Scheduling Simulator
 
 ## Project Overview
-Unified Scheduling Simulator is a C++17 console-based project that combines CPU Scheduling and Disk Scheduling in one program.
+
+Unified Scheduling Simulator is a C++17 console-based application that combines CPU Scheduling and Disk Scheduling in one program. It also provides a Combined Workload Mode to simulate CPU execution and disk I/O requests together.
 
 ## Project Objectives
+
 - Simulate different CPU Scheduling algorithms.
 - Simulate different Disk Scheduling algorithms.
-- Display scheduling results.
-- Compare the performance of Disk Scheduling algorithms.
+- Display Gantt Charts and scheduling results.
+- Calculate scheduling performance metrics.
+- Compare Disk Scheduling algorithms.
+- Simulate combined CPU and Disk workloads.
+- Support both Manual Input and File Input.
 
 ## CPU Scheduling Algorithms
-1. FCFS
-2. SJF Non-Preemptive
+
+1. FCFS (First Come First Serve)
+2. SJF (Non-Preemptive)
 3. Round Robin
-4. SRTF
-5. Priority Non-Preemptive
-6. Priority Preemptive
+4. SRTF (Shortest Remaining Time First)
+5. Priority (Non-Preemptive)
+6. Priority (Preemptive)
+
+### CPU Performance Metrics
+
+- Completion Time (CT)
+- Turnaround Time (TAT)
+- Waiting Time (WT)
+- Response Time (RT)
+- Average TAT
+- Average WT
+- Average RT
 
 ## Disk Scheduling Algorithms
+
 1. FCFS
 2. SSTF
 3. SCAN
@@ -26,26 +43,19 @@ Unified Scheduling Simulator is a C++17 console-based project that combines CPU 
 6. C-LOOK
 7. Compare All
 
-## Technologies Used
-- Programming Language: C++
-- Standard: C++17
-- Platform: Ubuntu Linux
-- Interface: Console Based
+### Disk Performance Metrics
 
-## Project Files
-- `main.cpp` - Main menu and module integration.
-- `cpu.cpp` - CPU Scheduling module.
-- `disk.cpp` - Disk Scheduling module.
+- Disk Head Movement
+- Total Head Movement
+- Average Head Movement
+- Disk Head Movement Path
 
-## How to Compile
-```bash
-g++ -std=c++17 main.cpp cpu.cpp disk.cpp -o simulator
-```
+## Combined Workload Mode
 
-## How to Run
-```bash
-./simulator
-```
+The Combined Workload Mode integrates CPU Scheduling and Disk Scheduling.
 
-## Team Project
-This project was developed as part of the Operating Systems Lab.
+- Processes execute using CPU scheduling.
+- Processes can request disk I/O.
+- Disk requests are handled using FCFS.
+- CPU and disk execution are simulated together.
+- CPU Gantt Chart and Disk Head Movement Path

@@ -4,6 +4,8 @@
 #include <queue>
 #include <vector>
 #include <cstdlib>
+#include "input.h"
+
 using namespace std;
 
 struct Process
@@ -28,19 +30,44 @@ int combinedWorkload()
 
     cout << "\n===== COMBINED WORKLOAD MODE =====\n";
 
+    // Select Input Mode
+    istream* in = getInput();
+
+    if(in == nullptr)
+        return 0;
+
     cout << "Enter total cylinders: ";
-    cin >> totalCylinders;
+
+    if(!(*in >> totalCylinders))
+    {
+        cout << "Invalid Input!\n";
+        closeInput();
+        return 0;
+    }
 
     cout << "Enter initial disk head: ";
-    cin >> head;
+
+    if(!(*in >> head))
+    {
+        cout << "Invalid Input!\n";
+        closeInput();
+        return 0;
+    }
 
     cout << "Enter number of processes: ";
-    cin >> n;
+
+    if(!(*in >> n))
+    {
+        cout << "Invalid Input!\n";
+        closeInput();
+        return 0;
+    }
 
     if(totalCylinders <= 0 || head < 0 ||
        head >= totalCylinders || n < 1 || n > 20)
     {
         cout << "Invalid Input!\n";
+        closeInput();
         return 0;
     }
 
@@ -52,10 +79,15 @@ int combinedWorkload()
     {
         cout << "P" << i + 1 << ": ";
 
-        cin >> p[i].at
-            >> p[i].bt
-            >> p[i].ioAt
-            >> p[i].cylinder;
+        if(!(*in >> p[i].at
+                 >> p[i].bt
+                 >> p[i].ioAt
+                 >> p[i].cylinder))
+        {
+            cout << "Invalid Process Input!\n";
+            closeInput();
+            return 0;
+        }
 
         if(p[i].at < 0 ||
            p[i].bt <= 1 ||
@@ -65,6 +97,7 @@ int combinedWorkload()
            p[i].cylinder >= totalCylinders)
         {
             cout << "Invalid Process Input!\n";
+            closeInput();
             return 0;
         }
 
@@ -75,6 +108,9 @@ int combinedWorkload()
         p[i].ioRequested = false;
         p[i].finished = false;
     }
+
+    // All input has been read
+    closeInput();
 
     queue<int> readyQueue;
     queue<int> diskQueue;
@@ -98,7 +134,6 @@ int combinedWorkload()
     int diskCount = 0;
 
     // Add CPU Gantt Chart Block
-
     auto addBlock = [&](int pid, int start, int finish)
     {
         if(!chart.empty() &&
@@ -114,11 +149,9 @@ int combinedWorkload()
     };
 
     // Simulation
-
     while(completed < n)
     {
         // New Process Arrival
-
         for(int i = 0; i < n; i++)
         {
             if(!p[i].arrived && p[i].at <= time)
@@ -129,7 +162,6 @@ int combinedWorkload()
         }
 
         // Disk I/O Completion
-
         if(disk != -1 && diskFinish <= time)
         {
             currentHead = diskCylinder;
@@ -146,7 +178,6 @@ int combinedWorkload()
         }
 
         // Start Next Disk Request
-
         if(disk == -1 && !diskQueue.empty())
         {
             disk = diskQueue.front();
@@ -171,7 +202,6 @@ int combinedWorkload()
         }
 
         // CPU Process Selection
-
         if(cpu == -1 && !readyQueue.empty())
         {
             cpu = readyQueue.front();
@@ -179,7 +209,6 @@ int combinedWorkload()
         }
 
         // CPU Execution
-
         if(cpu != -1)
         {
             addBlock(cpu, time, time + 1);
@@ -187,7 +216,6 @@ int combinedWorkload()
             p[cpu].executed++;
 
             // I/O Request
-
             if(!p[cpu].ioRequested &&
                p[cpu].executed == p[cpu].ioAt)
             {
@@ -203,7 +231,6 @@ int combinedWorkload()
             }
 
             // Process Completed
-
             else if(p[cpu].executed == p[cpu].bt)
             {
                 p[cpu].ct = time + 1;
@@ -228,7 +255,6 @@ int combinedWorkload()
     }
 
     // CPU Gantt Chart
-
     cout << "\n\n========== CPU GANTT CHART ==========\n";
 
     for(int i = 0; i < (int)chart.size(); i++)
@@ -254,7 +280,6 @@ int combinedWorkload()
     cout << "\n";
 
     // Process Result Table
-
     cout << "\n========== PROCESS RESULT ==========\n";
 
     cout << "PID\tAT\tBT\tIO Time\tCylinder\tCT\n";
@@ -270,7 +295,6 @@ int combinedWorkload()
     }
 
     // Disk FCFS Order
-
     cout << "\n========== DISK FCFS ORDER ==========\n";
 
     cout << "Head " << head;

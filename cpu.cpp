@@ -1,33 +1,45 @@
+
 #include <iostream>
 #include <iomanip>
 #include <queue>
 #include <vector>
-#include<thread>
-#include<chrono>
+#include <thread>
+#include <chrono>
+#include "input.h"
+
 using namespace std;
 
-struct Block {
+struct Block
+{
     int pid, start, finish;
 };
 
-int cpuScheduling() {
+int cpuScheduling()
+{
+    istream* in = getInput();
+
+    if(in == nullptr)
+        return 0;
+
     int n, choice;
-    int at[20], bt[20], priority[20];
+    int at[20], bt[20], priority[20] = {0};
 
-    cout << "Enter number of processes: ";
-    cin >> n;
-
-    if (n < 1 || n > 20) {
-        cout << "Invalid number of processes!";
+    if(!(*in >> n) || n < 1 || n > 20)
+    {
+        cout << "Invalid number of processes!\n";
+        closeInput();
         return 0;
     }
 
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < n; i++)
+    {
         cout << "Enter AT and BT for P" << i + 1 << ": ";
-        cin >> at[i] >> bt[i];
 
-        if (at[i] < 0 || bt[i] <= 0) {
-            cout << "Invalid input!";
+        if(!(*in >> at[i] >> bt[i]) ||
+           at[i] < 0 || bt[i] <= 0)
+        {
+            cout << "Invalid input!\n";
+            closeInput();
             return 0;
         }
     }
@@ -39,37 +51,53 @@ int cpuScheduling() {
     cout << "\n5. Priority (Non-Preemptive)";
     cout << "\n6. Priority (Preemptive)";
     cout << "\nEnter choice: ";
-    cin >> choice;
 
-    if (choice < 1 || choice > 6) {
-        cout << "Invalid choice!";
+    if(!(*in >> choice) || choice < 1 || choice > 6)
+    {
+        cout << "Invalid choice!\n";
+        closeInput();
         return 0;
     }
 
-    if (choice == 5 || choice == 6) {
-        for (int i = 0; i < n; i++) {
+    if(choice == 5 || choice == 6)
+    {
+        for(int i = 0; i < n; i++)
+        {
             cout << "Enter Priority for P" << i + 1 << ": ";
-            cin >> priority[i];
+
+            if(!(*in >> priority[i]))
+            {
+                cout << "Invalid Priority!\n";
+                closeInput();
+                return 0;
+            }
         }
     }
 
     int quantum = 0;
 
-    if (choice == 3) {
+    if(choice == 3)
+    {
         cout << "Enter Time Quantum: ";
-        cin >> quantum;
 
-        if (quantum <= 0) {
-            cout << "Invalid Time Quantum!";
+        if(!(*in >> quantum) || quantum <= 0)
+        {
+            cout << "Invalid Time Quantum!\n";
+            closeInput();
             return 0;
         }
     }
 
-    int ct[20] = {0}, tat[20], wt[20], rt[20];
+    closeInput();
+
+    int ct[20] = {0};
+    int tat[20], wt[20], rt[20];
+
     int rem[20], first[20];
     int done[20] = {0};
 
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < n; i++)
+    {
         rem[i] = bt[i];
         first[i] = -1;
     }
@@ -79,49 +107,56 @@ int cpuScheduling() {
     int time = 0;
     int completed = 0;
 
-    auto addBlock = [&](int p, int s, int e) {
-        if (!chart.empty() &&
-            chart.back().pid == p &&
-            chart.back().finish == s) {
+    auto addBlock = [&](int p, int s, int e)
+    {
+        if(!chart.empty() &&
+           chart.back().pid == p &&
+           chart.back().finish == s)
+        {
             chart.back().finish = e;
         }
-        else {
+        else
+        {
             chart.push_back({p, s, e});
         }
     };
 
     // FCFS, SJF and Non-Preemptive Priority
 
-    if (choice == 1 || choice == 2 || choice == 5) {
-
-        while (completed < n) {
+    if(choice == 1 || choice == 2 || choice == 5)
+    {
+        while(completed < n)
+        {
             int pos = -1;
 
-            for (int i = 0; i < n; i++) {
-                if (done[i] == 0 && at[i] <= time) {
+            for(int i = 0; i < n; i++)
+            {
+                if(done[i] == 0 && at[i] <= time)
+                {
+                    if(pos == -1)
+                        pos = i;
 
-                    if (pos == -1) {
+                    else if(choice == 1 && at[i] < at[pos])
                         pos = i;
-                    }
-                    else if (choice == 1 && at[i] < at[pos]) {
+
+                    else if(choice == 2 && bt[i] < bt[pos])
                         pos = i;
-                    }
-                    else if (choice == 2 && bt[i] < bt[pos]) {
+
+                    else if(choice == 5 &&
+                            priority[i] > priority[pos])
                         pos = i;
-                    }
-                    else if (choice == 5 &&
-                             priority[i] > priority[pos]) {
-                        pos = i;
-                    }
                 }
             }
 
-            if (pos == -1) {
+            if(pos == -1)
+            {
                 int next = -1;
 
-                for (int i = 0; i < n; i++) {
-                    if (done[i] == 0 &&
-                        (next == -1 || at[i] < at[next])) {
+                for(int i = 0; i < n; i++)
+                {
+                    if(done[i] == 0 &&
+                       (next == -1 || at[i] < at[next]))
+                    {
                         next = i;
                     }
                 }
@@ -131,7 +166,7 @@ int cpuScheduling() {
                 continue;
             }
 
-            if (first[pos] == -1)
+            if(first[pos] == -1)
                 first[pos] = time;
 
             int start = time;
@@ -147,26 +182,31 @@ int cpuScheduling() {
 
     // Round Robin
 
-    else if (choice == 3) {
-
+    else if(choice == 3)
+    {
         queue<int> q;
         int added[20] = {0};
 
-        while (completed < n) {
-
-            for (int i = 0; i < n; i++) {
-                if (added[i] == 0 && at[i] <= time) {
+        while(completed < n)
+        {
+            for(int i = 0; i < n; i++)
+            {
+                if(added[i] == 0 && at[i] <= time)
+                {
                     q.push(i);
                     added[i] = 1;
                 }
             }
 
-            if (q.empty()) {
+            if(q.empty())
+            {
                 int p = -1;
 
-                for (int i = 0; i < n; i++) {
-                    if (added[i] == 0 &&
-                        (p == -1 || at[i] < at[p])) {
+                for(int i = 0; i < n; i++)
+                {
+                    if(added[i] == 0 &&
+                       (p == -1 || at[i] < at[p]))
+                    {
                         p = i;
                     }
                 }
@@ -179,12 +219,12 @@ int cpuScheduling() {
             int p = q.front();
             q.pop();
 
-            if (first[p] == -1)
+            if(first[p] == -1)
                 first[p] = time;
 
             int run = rem[p];
 
-            if (run > quantum)
+            if(run > quantum)
                 run = quantum;
 
             int start = time;
@@ -193,17 +233,20 @@ int cpuScheduling() {
 
             addBlock(p, start, time);
 
-            for (int i = 0; i < n; i++) {
-                if (added[i] == 0 && at[i] <= time) {
+            for(int i = 0; i < n; i++)
+            {
+                if(added[i] == 0 && at[i] <= time)
+                {
                     q.push(i);
                     added[i] = 1;
                 }
             }
 
-            if (rem[p] > 0) {
+            if(rem[p] > 0)
                 q.push(p);
-            }
-            else {
+
+            else
+            {
                 ct[p] = time;
                 completed++;
             }
@@ -212,33 +255,37 @@ int cpuScheduling() {
 
     // SRTF and Preemptive Priority
 
-    else if (choice == 4 || choice == 6) {
-
-        while (completed < n) {
+    else if(choice == 4 || choice == 6)
+    {
+        while(completed < n)
+        {
             int pos = -1;
 
-            for (int i = 0; i < n; i++) {
-                if (rem[i] > 0 && at[i] <= time) {
+            for(int i = 0; i < n; i++)
+            {
+                if(rem[i] > 0 && at[i] <= time)
+                {
+                    if(pos == -1)
+                        pos = i;
 
-                    if (pos == -1) {
+                    else if(choice == 4 && rem[i] < rem[pos])
                         pos = i;
-                    }
-                    else if (choice == 4 && rem[i] < rem[pos]) {
+
+                    else if(choice == 6 &&
+                            priority[i] > priority[pos])
                         pos = i;
-                    }
-                    else if (choice == 6 &&
-                             priority[i] > priority[pos]) {
-                        pos = i;
-                    }
                 }
             }
 
-            if (pos == -1) {
+            if(pos == -1)
+            {
                 int next = -1;
 
-                for (int i = 0; i < n; i++) {
-                    if (rem[i] > 0 &&
-                        (next == -1 || at[i] < at[next])) {
+                for(int i = 0; i < n; i++)
+                {
+                    if(rem[i] > 0 &&
+                       (next == -1 || at[i] < at[next]))
+                    {
                         next = i;
                     }
                 }
@@ -248,7 +295,7 @@ int cpuScheduling() {
                 continue;
             }
 
-            if (first[pos] == -1)
+            if(first[pos] == -1)
                 first[pos] = time;
 
             int start = time;
@@ -257,17 +304,22 @@ int cpuScheduling() {
 
             addBlock(pos, start, time);
 
-            if (rem[pos] == 0) {
+            if(rem[pos] == 0)
+            {
                 ct[pos] = time;
                 completed++;
             }
         }
     }
+
     // Calculate Results
 
-    float avgWT = 0, avgTAT = 0, avgRT = 0;
+    float avgWT = 0;
+    float avgTAT = 0;
+    float avgRT = 0;
 
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < n; i++)
+    {
         tat[i] = ct[i] - at[i];
         wt[i] = tat[i] - bt[i];
         rt[i] = first[i] - at[i];
@@ -277,67 +329,62 @@ int cpuScheduling() {
         avgRT += rt[i];
     }
 
-    // Gantt Chart
+    // Animated Gantt Chart
 
-   
-// Animated Gantt Chart
+    cout << "\n\n\033[36m";
+    cout << "========== ANIMATED GANTT CHART ==========\n";
+    cout << "\033[0m";
 
-cout << "\n\n\033[36m";
-cout << "========== ANIMATED GANTT CHART ==========\n";
-cout << "\033[0m";
-
-for (int i = 0; i < chart.size(); i++)
-{
-    if (chart[i].pid == -1)
+    for(int i = 0; i < chart.size(); i++)
     {
-        cout << "\033[90m| IDLE ";
-    }
-    else
-    {
-        cout << "\033[32m| P" << chart[i].pid + 1 << " ";
-    }
+        if(chart[i].pid == -1)
+            cout << "\033[90m| IDLE ";
 
-    cout << "\033[0m" << flush;
+        else
+            cout << "\033[32m| P" << chart[i].pid + 1 << " ";
 
-    this_thread::sleep_for(
-        chrono::milliseconds(400)
-    );
-}
-
-cout << "|\n";
-
-if (!chart.empty())
-{
-    cout << chart[0].start;
-
-    for (int i = 0; i < chart.size(); i++)
-    {
-        cout << "     " << chart[i].finish;
-        cout.flush();
+        cout << "\033[0m" << flush;
 
         this_thread::sleep_for(
-            chrono::milliseconds(200)
+            chrono::milliseconds(400)
         );
     }
-}
 
-cout << "\n";
+    cout << "|\n";
 
+    if(!chart.empty())
+    {
+        cout << chart[0].start;
+
+        for(int i = 0; i < chart.size(); i++)
+        {
+            cout << "     " << chart[i].finish;
+            cout.flush();
+
+            this_thread::sleep_for(
+                chrono::milliseconds(200)
+            );
+        }
+    }
+
+    cout << "\n";
 
     // Result Table
 
     cout << "\n\nPID\tAT\tBT";
 
-    if (choice == 5 || choice == 6)
+    if(choice == 5 || choice == 6)
         cout << "\tPriority";
 
     cout << "\tCT\tTAT\tWT\tRT\n";
 
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < n; i++)
+    {
         cout << "P" << i + 1 << "\t"
-             << at[i] << "\t" << bt[i] << "\t";
+             << at[i] << "\t"
+             << bt[i] << "\t";
 
-        if (choice == 5 || choice == 6)
+        if(choice == 5 || choice == 6)
             cout << priority[i] << "\t";
 
         cout << ct[i] << "\t"
@@ -354,3 +401,4 @@ cout << "\n";
 
     return 0;
 }
+
