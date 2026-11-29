@@ -7,6 +7,7 @@ using namespace std;
 
 int cpuScheduling();
 int diskScheduling();
+int combinedWorkload();
 
 void loading()
 {
@@ -58,6 +59,10 @@ int main()
         cout << "  [2] Disk Scheduling\n";
         cout << "\033[0m";
 
+        cout << "\033[35m";
+        cout << "  [3] Combined Workload Mode\n";
+        cout << "\033[0m";
+
         cout << "\033[31m";
         cout << "  [0] Exit\n";
         cout << "\033[0m";
@@ -73,6 +78,10 @@ int main()
 
             case 2:
                 diskScheduling();
+                break;
+
+            case 3:
+                combinedWorkload();
                 break;
 
             case 0:
