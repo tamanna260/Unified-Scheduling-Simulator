@@ -1,61 +1,169 @@
-# Unified Scheduling Simulator
+## Requirements and Dependencies
 
-## Project Overview
+To build and run this project, you need:
 
-Unified Scheduling Simulator is a C++17 console-based application that combines CPU Scheduling and Disk Scheduling in one program. It also provides a Combined Workload Mode to simulate CPU execution and disk I/O requests together.
+- Ubuntu Linux or another Linux-based operating system.
+- GCC/G++ compiler.
+- GNU Make.
+- C++17 support.
+- C++ Standard Library and Thread Library.
 
-## Project Objectives
+## Installation Instructions
 
-- Simulate different CPU Scheduling algorithms.
-- Simulate different Disk Scheduling algorithms.
-- Display Gantt Charts and scheduling results.
-- Calculate scheduling performance metrics.
-- Compare Disk Scheduling algorithms.
-- Simulate combined CPU and Disk workloads.
-- Support both Manual Input and File Input.
+1. Open the Ubuntu Terminal.
+2. Clone the repository:
 
-## CPU Scheduling Algorithms
+```bash
+git clone https://github.com/tamanna260/Unified-Scheduling-Simulator.git
+```
 
-1. FCFS (First Come First Serve)
-2. SJF (Non-Preemptive)
-3. Round Robin
-4. SRTF (Shortest Remaining Time First)
-5. Priority (Non-Preemptive)
-6. Priority (Preemptive)
+3. Navigate to the project directory:
 
-### CPU Performance Metrics
+```bash
+cd Unified-Scheduling-Simulator
+```
 
-- Completion Time (CT)
-- Turnaround Time (TAT)
-- Waiting Time (WT)
-- Response Time (RT)
-- Average TAT
-- Average WT
-- Average RT
+## Build Instructions
 
-## Disk Scheduling Algorithms
+Compile the project using GNU Make:
 
-1. FCFS
-2. SSTF
-3. SCAN
-4. C-SCAN
-5. LOOK
-6. C-LOOK
-7. Compare All
+```bash
+make
+```
 
-### Disk Performance Metrics
+To remove the compiled executable:
 
-- Disk Head Movement
-- Total Head Movement
-- Average Head Movement
-- Disk Head Movement Path
+```bash
+make clean
+```
 
-## Combined Workload Mode
+## Execution Instructions
 
-The Combined Workload Mode integrates CPU Scheduling and Disk Scheduling.
+After successful compilation, run the application using:
 
-- Processes execute using CPU scheduling.
-- Processes can request disk I/O.
-- Disk requests are handled using FCFS.
-- CPU and disk execution are simulated together.
-- CPU Gantt Chart and Disk Head Movement Path
+```bash
+make run
+```
+
+Alternatively, execute the compiled program directly:
+
+```bash
+./simulator
+```
+
+## User Guide
+
+When the application starts, the main menu provides three major options:
+
+1. CPU Scheduling
+2. Disk Scheduling
+3. Combined Workload Mode
+0. Exit
+
+### CPU Scheduling
+
+- Select CPU Scheduling from the main menu.
+- Choose Manual Input or File Input.
+- Select a CPU Scheduling algorithm.
+- Enter the required process information.
+- View the Gantt Chart, result table, and performance metrics.
+
+Available algorithms:
+
+- FCFS
+- SJF (Non-Preemptive)
+- Round Robin
+- SRTF
+- Priority (Non-Preemptive)
+- Priority (Preemptive)
+
+### Disk Scheduling
+
+- Select Disk Scheduling from the main menu.
+- Choose Manual Input or File Input.
+- Select a Disk Scheduling algorithm.
+- Enter the disk cylinder information, initial head position, and requests.
+- View the disk head movement path and total head movement.
+
+Available algorithms:
+
+- FCFS
+- SSTF
+- SCAN
+- C-SCAN
+- LOOK
+- C-LOOK
+- Compare All
+
+### Combined Workload Mode
+
+- Select Combined Workload Mode from the main menu.
+- Provide the required process and disk I/O information.
+- The CPU processes are simulated using FCFS scheduling.
+- Disk I/O requests are handled using FCFS.
+- View the CPU Gantt Chart and Disk Head Movement Path.
+
+## Input Methods
+
+The application supports two input methods:
+
+**1. Manual Input**
+
+Users can enter process information and disk requests directly through the terminal.
+
+**2. File Input**
+
+Users can provide input through the following sample files:
+
+- `cpu_input.txt`
+- `disk_input.txt`
+- `combined_input.txt`
+
+Follow the application's prompts to select the input method and provide the required information.
+
+## Testing Instructions
+
+The project includes documented test cases in:
+
+`TEST_CASES.md`
+
+The test cases cover CPU Scheduling, Disk Scheduling, input validation, and relevant boundary or invalid input conditions.
+
+To review the test cases, open the file:
+
+```bash
+cat TEST_CASES.md
+```
+
+## Project Structure
+
+```text
+Unified-Scheduling-Simulator/
+│
+├── main.cpp
+├── cpu.cpp
+├── disk.cpp
+├── combined.cpp
+├── input.h
+├── Makefile
+│
+├── cpu_input.txt
+├── disk_input.txt
+├── combined_input.txt
+│
+├── README.md
+└── TEST_CASES.md
+```
+
+## Limitations and Future Improvements
+
+Some possible future improvements include:
+
+- CSV result export.
+- Random workload generation.
+- More advanced workload simulation.
+- Additional performance analysis features.
+
+## Conclusion
+
+Unified Scheduling Simulator provides a console-based platform for learning and comparing CPU and Disk Scheduling algorithms. It combines algorithm simulation, performance calculations, input validation, and visual output in one application.
