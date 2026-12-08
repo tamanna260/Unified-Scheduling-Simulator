@@ -5,6 +5,7 @@
 #include <vector>
 #include <thread>
 #include <chrono>
+#include <algorithm>
 #include "input.h"
 
 using namespace std;
@@ -13,6 +14,177 @@ struct Block
 {
     int pid, start, finish;
 };
+
+// FCFS Average WT
+
+float calculateFCFS(int n, int at[], int bt[])
+{
+    int ct[20], wt[20], tat[20];
+    bool done[20] = {false};
+    int time = 0;
+    float avgWT = 0;
+
+    for(int c = 0; c < n; c++)
+    {
+        int pos = -1;
+
+        for(int i = 0; i < n; i++)
+        {
+            if(!done[i] &&
+               (pos == -1 || at[i] < at[pos]))
+                pos = i;
+        }
+
+        if(time < at[pos])
+            time = at[pos];
+
+        time += bt[pos];
+        ct[pos] = time;
+        done[pos] = true;
+    }
+
+    for(int i = 0; i < n; i++)
+    {
+        tat[i] = ct[i] - at[i];
+        wt[i] = tat[i] - bt[i];
+        avgWT += wt[i];
+    }
+
+    return avgWT / n;
+}
+
+// SJF Average WT
+
+float calculateSJF(int n, int at[], int bt[])
+{
+    int ct[20], wt[20], tat[20];
+    bool done[20] = {false};
+    int time = 0;
+    float avgWT = 0;
+
+    for(int c = 0; c < n; c++)
+    {
+        int pos = -1;
+
+        for(int i = 0; i < n; i++)
+        {
+            if(!done[i] && at[i] <= time)
+            {
+                if(pos == -1 || bt[i] < bt[pos])
+                    pos = i;
+            }
+        }
+
+        if(pos == -1)
+        {
+            int next = -1;
+
+            for(int i = 0; i < n; i++)
+            {
+                if(!done[i] &&
+                   (next == -1 || at[i] < at[next]))
+                    next = i;
+            }
+
+            time = at[next];
+            continue;
+        }
+
+        time += bt[pos];
+        ct[pos] = time;
+        done[pos] = true;
+    }
+
+    for(int i = 0; i < n; i++)
+    {
+        tat[i] = ct[i] - at[i];
+        wt[i] = tat[i] - bt[i];
+        avgWT += wt[i];
+    }
+
+    return avgWT / n;
+}
+
+// Round Robin Average WT
+
+float calculateRR(int n, int at[], int bt[], int quantum)
+{
+    int ct[20], rem[20];
+    int added[20] = {0};
+
+    queue<int> q;
+
+    int time = 0;
+    int completed = 0;
+    float avgWT = 0;
+
+    for(int i = 0; i < n; i++)
+        rem[i] = bt[i];
+
+    while(completed < n)
+    {
+        for(int i = 0; i < n; i++)
+        {
+            if(!added[i] && at[i] <= time)
+            {
+                q.push(i);
+                added[i] = 1;
+            }
+        }
+
+        if(q.empty())
+        {
+            int next = -1;
+
+            for(int i = 0; i < n; i++)
+            {
+                if(!added[i] &&
+                   (next == -1 || at[i] < at[next]))
+                    next = i;
+            }
+
+            time = at[next];
+            continue;
+        }
+
+        int p = q.front();
+        q.pop();
+
+        int run = min(rem[p], quantum);
+
+        time += run;
+        rem[p] -= run;
+
+        for(int i = 0; i < n; i++)
+        {
+            if(!added[i] && at[i] <= time)
+            {
+                q.push(i);
+                added[i] = 1;
+            }
+        }
+
+        if(rem[p] > 0)
+            q.push(p);
+        else
+        {
+            ct[p] = time;
+            completed++;
+        }
+    }
+
+    for(int i = 0; i < n; i++)
+    {
+        int tat = ct[i] - at[i];
+        int wt = tat - bt[i];
+
+        avgWT += wt;
+    }
+
+    return avgWT / n;
+}
+
+// CPU Scheduling
 
 int cpuScheduling()
 {
@@ -156,9 +328,7 @@ int cpuScheduling()
                 {
                     if(done[i] == 0 &&
                        (next == -1 || at[i] < at[next]))
-                    {
                         next = i;
-                    }
                 }
 
                 addBlock(-1, time, at[next]);
@@ -206,9 +376,7 @@ int cpuScheduling()
                 {
                     if(added[i] == 0 &&
                        (p == -1 || at[i] < at[p]))
-                    {
                         p = i;
-                    }
                 }
 
                 addBlock(-1, time, at[p]);
@@ -244,7 +412,6 @@ int cpuScheduling()
 
             if(rem[p] > 0)
                 q.push(p);
-
             else
             {
                 ct[p] = time;
@@ -285,9 +452,7 @@ int cpuScheduling()
                 {
                     if(rem[i] > 0 &&
                        (next == -1 || at[i] < at[next]))
-                    {
                         next = i;
-                    }
                 }
 
                 addBlock(-1, time, at[next]);
@@ -331,22 +496,19 @@ int cpuScheduling()
 
     // Animated Gantt Chart
 
-    cout << "\n\n\033[36m";
-    cout << "========== ANIMATED GANTT CHART ==========\n";
-    cout << "\033[0m";
+    cout << "\n\n========== ANIMATED GANTT CHART ==========\n";
 
     for(int i = 0; i < chart.size(); i++)
     {
         if(chart[i].pid == -1)
-            cout << "\033[90m| IDLE ";
-
+            cout << "| IDLE ";
         else
-            cout << "\033[32m| P" << chart[i].pid + 1 << " ";
+            cout << "| P" << chart[i].pid + 1 << " ";
 
-        cout << "\033[0m" << flush;
+        cout << flush;
 
         this_thread::sleep_for(
-            chrono::milliseconds(400)
+            chrono::milliseconds(300)
         );
     }
 
@@ -357,21 +519,14 @@ int cpuScheduling()
         cout << chart[0].start;
 
         for(int i = 0; i < chart.size(); i++)
-        {
             cout << "     " << chart[i].finish;
-            cout.flush();
-
-            this_thread::sleep_for(
-                chrono::milliseconds(200)
-            );
-        }
     }
 
     cout << "\n";
 
     // Result Table
 
-    cout << "\n\nPID\tAT\tBT";
+    cout << "\nPID\tAT\tBT";
 
     if(choice == 5 || choice == 6)
         cout << "\tPriority";
@@ -399,6 +554,64 @@ int cpuScheduling()
     cout << "\nAverage TAT = " << avgTAT / n;
     cout << "\nAverage RT = " << avgRT / n << "\n";
 
+    // CPU Utilization and Throughput
+
+    int totalBusyTime = 0;
+
+    for(int i = 0; i < n; i++)
+        totalBusyTime += bt[i];
+
+    int totalExecutionTime =
+        chart.back().finish - chart.front().start;
+
+    double cpuUtilization =
+        (double)totalBusyTime / totalExecutionTime * 100;
+
+    double throughput =
+        (double)n / totalExecutionTime;
+
+    cout << "\n========== CPU PERFORMANCE ==========\n";
+
+    cout << "Total Busy Time = " << totalBusyTime;
+    cout << "\nTotal Execution Time = " << totalExecutionTime;
+    cout << "\nCPU Utilization = " << cpuUtilization << "%";
+    cout << "\nThroughput = " << throughput
+         << " processes/unit time\n";
+
+    // CPU Comparison Table
+
+    float fcfsWT = calculateFCFS(n, at, bt);
+    float sjfWT = calculateSJF(n, at, bt);
+    float rrWT = calculateRR(n, at, bt, 2);
+
+    float best = min({fcfsWT, sjfWT, rrWT});
+
+    cout << "\n========== CPU COMPARISON TABLE ==========\n";
+
+    cout << "Algorithm\tAverage WT\tStatus\n";
+
+    cout << "FCFS\t\t" << fcfsWT << "\t\t";
+
+    if(fcfsWT == best)
+        cout << "BEST";
+
+    cout << "\n";
+
+    cout << "SJF\t\t" << sjfWT << "\t\t";
+
+    if(sjfWT == best)
+        cout << "BEST";
+
+    cout << "\n";
+
+    cout << "Round Robin\t" << rrWT << "\t\t";
+
+    if(rrWT == best)
+        cout << "BEST";
+
+    cout << "\n";
+
+    cout << "==========================================\n";
+
     return 0;
 }
-
